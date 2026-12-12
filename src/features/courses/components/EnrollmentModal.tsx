@@ -120,7 +120,7 @@ export function EnrollmentModal({
           {/* Security Badge */}
           <div className="flex items-center justify-center gap-1.5 text-xs text-gray-500">
             <Shield className="h-3.5 w-3.5" />
-            <span>Secure • 30-day money-back guarantee</span>
+            <span>Secure</span>
           </div>
 
           {/* Action Buttons */}

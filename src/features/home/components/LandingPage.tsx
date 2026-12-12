@@ -51,21 +51,6 @@ import Play from 'lucide-react/dist/esm/icons/play';
 const DEMO_WHATSAPP_NUMBER = '919995684689';
 
 /**
- * Hero metric strip.
- *
- * ⚠️ TODO(marketing): these are PLACEHOLDER figures taken from the design mock.
- * They are outcome claims about real institutes and are NOT sourced from the
- * platform. Replace with verified numbers or delete the strip before shipping —
- * unlike the Band 5.5 / 7.5 values, these sit outside a product mockup and read
- * as factual claims.
- */
-const HERO_METRICS = [
-  { key: 'bandLift', value: '+2.0', accent: false },
-  { key: 'institutesLive', value: '18', accent: false },
-  { key: 'streakRetention', value: '92%', accent: true },
-] as const;
-
-/**
  * Non-text parts of the page, keyed to match src/features/home/i18n/landingCopy.ts.
  * Icons, links, and statuses live here so English and Malayalam can never drift
  * apart on where a link points or which icon a card gets — the copy file holds
@@ -212,51 +197,6 @@ const LandingPage = () => {
     handleAuthCallback();
   }, [navigate]);
 
-  // Animates the hero's "+2.0" band-lift badge up from 0 on mount, so the
-  // improvement reads as something that happened rather than a static label.
-  const [bandLift, setBandLift] = useState(0);
-  useEffect(() => {
-    const target = 2.0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setBandLift(target);
-      return;
-    }
-    let raf: number;
-    let cancelled = false;
-    const runCountUp = () => {
-      const duration = 1200;
-      const start = performance.now();
-      const tick = (now: number) => {
-        if (cancelled) return;
-        const t = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - t, 3);
-        setBandLift(eased * target);
-        if (t < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    };
-    // rAF is throttled to near-zero on background/prerendered tabs — if the
-    // page loads hidden, wait for it to become visible before counting up.
-    if (document.hidden) {
-      const onVisible = () => {
-        if (!document.hidden) {
-          document.removeEventListener('visibilitychange', onVisible);
-          runCountUp();
-        }
-      };
-      document.addEventListener('visibilitychange', onVisible);
-      return () => {
-        cancelled = true;
-        document.removeEventListener('visibilitychange', onVisible);
-        cancelAnimationFrame(raf);
-      };
-    }
-    runCountUp();
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(raf);
-    };
-  }, []);
 
   if (processingAuth) {
     return (
@@ -347,25 +287,12 @@ const LandingPage = () => {
                 </Button>
               </div>
 
-              {/* Metric strip — see HERO_METRICS: values are placeholders, not verified figures */}
-              <div className="mt-12 max-w-[560px] border-t border-brand-line-14 pt-7">
-                <dl className="grid grid-cols-3 gap-px bg-brand-line-14">
-                  {HERO_METRICS.map((metric) => (
-                    <div key={metric.key} className="bg-brand-ink-deep px-4 first:pl-0">
-                      <dd className={`font-jetbrains text-[24px] font-bold tracking-[-0.02em] ${metric.accent ? 'text-brand-mint' : 'text-white'}`}>
-                        {metric.value}
-                      </dd>
-                      <dt className="mt-1.5 text-[12.5px] text-brand-on-ink-mute">{copy.hero.metrics[metric.key]}</dt>
-                    </div>
-                  ))}
-                </dl>
-              </div>
             </div>
 
             {/* RIGHT — explicit before/after comparison. Diagnostic and Real Band sit
                 side by side at every breakpoint; the middle column is a slim connector
-                (engine badge + drifting arrow + a count-up "+X.X" delta) so the
-                improvement reads as a fact, not something inferred from colour. */}
+                (engine badge + drifting arrow). It is labelled as a sample report:
+                no outcome figure is shown until it can be verified. */}
             <div className="relative rounded-2xl border border-brand-line-16 bg-brand-ink/60 backdrop-blur-sm px-4 py-8 sm:px-8 sm:py-10 lg:justify-self-end lg:w-[94%] lg:translate-x-3 xl:translate-x-5">
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-6">
 
@@ -380,7 +307,7 @@ const LandingPage = () => {
                   </div>
                 </div>
 
-                {/* Connector: engine badge, drifting arrow, count-up delta */}
+                {/* Connector: engine badge, drifting arrow */}
                 <div className="flex flex-col items-center gap-2 px-0.5 sm:px-2">
                   <div className="relative">
                     <div className="absolute inset-0 rounded-full bg-gradient-to-r from-brand-teal to-brand-warm opacity-40 blur-md animate-pulse" aria-hidden="true" />
@@ -389,9 +316,6 @@ const LandingPage = () => {
                     </div>
                   </div>
                   <ArrowUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-brand-warm animate-arrow-drift" aria-hidden="true" />
-                  <span className="rounded-full border border-brand-warm/30 bg-brand-warm/10 px-2 sm:px-2.5 py-0.5 sm:py-1 font-jetbrains text-[11px] sm:text-[13px] font-bold text-brand-warm whitespace-nowrap">
-                    +{bandLift.toFixed(1)}
-                  </span>
                 </div>
 
                 {/* After */}

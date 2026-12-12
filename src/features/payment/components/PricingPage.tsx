@@ -320,7 +320,6 @@ const PricingPage: React.FC = () => {
           transition={{ delay: 0.5 }}
           className="mt-16 text-center"
         >
-          <p className="text-sm text-muted-foreground mb-4">Trusted by 10,000+ students</p>
           <div className="flex justify-center items-center gap-8">
             <Badge variant="outline">🔒 Secure Payments</Badge>
             <Badge variant="outline">💳 No Hidden Fees</Badge>
