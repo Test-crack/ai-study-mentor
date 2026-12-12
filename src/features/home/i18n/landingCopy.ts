@@ -57,7 +57,6 @@ export interface LandingCopy {
     subhead: string;
     requestDemo: string;
     viewDemo: string;
-    metrics: { bandLift: string; institutesLive: string; streakRetention: string };
     diagnosticLabel: string;
     realBandLabel: string;
     diagnosticBand: string;
@@ -203,16 +202,11 @@ const EN: LandingCopy = {
       "A complete education ecosystem for Kerala's coaching institutes — daily drills students stick to, assessments every three days, and a Real Band score tutors can act on.",
     requestDemo: 'Request Demo',
     viewDemo: 'View Demo',
-    metrics: {
-      bandLift: 'avg band lift',
-      institutesLive: 'institutes live',
-      streakRetention: 'streak retention',
-    },
     diagnosticLabel: 'Diagnostic',
     realBandLabel: 'Real Band',
     diagnosticBand: 'Band 5.5',
     realBand: 'Band 7.5',
-    engineCaption: 'via the TestCrack Engine',
+    engineCaption: 'Sample report · via the TestCrack Engine',
   },
   pains: {
     eyebrow: 'The Industry Challenge',
@@ -229,7 +223,7 @@ const EN: LandingCopy = {
       {
         title: 'Tutors spend hours marking, not teaching',
         description:
-          'Manual essay and speaking corrections eat 40–60% of tutor time — time that could be spent on high-value coaching and intervention.',
+          'Marking every essay and speaking answer by hand takes hours of tutor time — time that could be spent on high-value coaching and intervention.',
       },
       {
         title: 'Students disengage silently before exam day',
@@ -241,7 +235,7 @@ const EN: LandingCopy = {
   features: {
     headline: 'One Platform. Three Wins.',
     subhead:
-      'Students build a daily habit, tutors get actionable data, and institute owners get measurable outcomes.',
+      'Students build a daily habit, tutors get actionable data, and institute owners get a clear view of progress.',
     tablistLabel: 'Target Audience Features',
     tabs: { students: 'Students', instructors: 'Tutors', institutes: 'Institutes' },
     students: [
@@ -346,7 +340,7 @@ const EN: LandingCopy = {
       {
         title: 'Tutor & Institute Dashboards',
         description:
-          'Batch engagement pulse, at-risk detection, band overview tables, student deep dives, and institute-level outcome reports — currently in pilot build for partner institutes.',
+          'Batch engagement pulse, at-risk detection, band overview tables, student deep dives, and institute-level outcome reports — currently in pilot build.',
       },
     ],
   },
@@ -396,7 +390,7 @@ const EN: LandingCopy = {
     headline: 'Ready to Lift Your',
     headlineAccent: 'Batch Averages?',
     subhead:
-      'Join the Kerala coaching institutes piloting TestCrack — diagnostic-first IELTS prep with measurable outcomes from week one.',
+      'Be one of the first Kerala coaching institutes to pilot TestCrack — diagnostic-first IELTS prep, with a diagnostic report for every student in week one.',
     requestDemo: 'Request Demo',
     pills: {
       onboarding: 'Structured Institute Onboarding',
@@ -494,16 +488,11 @@ const ML: LandingCopy = {
       'കേരളത്തിലെ കോച്ചിംഗ് സെന്ററുകൾക്കായി ഒരുക്കിയ പൂർണ പ്ലാറ്റ്ഫോം. കുട്ടികൾ മുടങ്ങാതെ ചെയ്യുന്ന ദിവസേനയുള്ള ഡ്രില്ലുകൾ, മൂന്നു ദിവസം കൂടുമ്പോൾ ഒരു ടെസ്റ്റ്, അധ്യാപകർക്ക് നേരിട്ട് ഉപയോഗിക്കാവുന്ന Real Band സ്കോർ.',
     requestDemo: 'ഡെമോ വേണം',
     viewDemo: 'ഡെമോ കാണാം',
-    metrics: {
-      bandLift: 'ശരാശരി ബാൻഡ് വർധന',
-      institutesLive: 'സജീവ ഇൻസ്റ്റിറ്റ്യൂട്ടുകൾ',
-      streakRetention: 'സ്ട്രീക്ക് തുടരുന്നവർ',
-    },
     diagnosticLabel: 'ഡയഗ്നോസ്റ്റിക്',
     realBandLabel: 'Real Band',
     diagnosticBand: 'ബാൻഡ് 5.5',
     realBand: 'ബാൻഡ് 7.5',
-    engineCaption: 'TestCrack എൻജിൻ വഴി',
+    engineCaption: 'സാമ്പിൾ റിപ്പോർട്ട് · TestCrack എൻജിൻ വഴി',
   },
   pains: {
     eyebrow: 'ഈ മേഖലയിലെ വെല്ലുവിളി',
@@ -520,7 +509,7 @@ const ML: LandingCopy = {
       {
         title: 'ക്ലാസ് എടുക്കുന്നതിലും സമയം അധ്യാപകർക്ക് പോകുന്നത് പേപ്പർ നോക്കിയാണ്.',
         description:
-          'റൈറ്റിംഗും സ്പീക്കിംഗും ഓരോന്നായി തിരുത്തുന്നതിന് അധ്യാപകരുടെ സമയത്തിന്റെ 40–60% പോകുന്നു. ശരിക്കും കുട്ടികൾക്കൊപ്പം ഇരിക്കാൻ ഉപയോഗിക്കാമായിരുന്ന സമയം.',
+          'റൈറ്റിംഗും സ്പീക്കിംഗും ഓരോന്നായി തിരുത്താൻ അധ്യാപകരുടെ മണിക്കൂറുകൾ പോകുന്നു. ശരിക്കും കുട്ടികൾക്കൊപ്പം ഇരിക്കാൻ ഉപയോഗിക്കാമായിരുന്ന സമയം.',
       },
       {
         title: 'പരീക്ഷ ആകുമ്പോഴേക്കും കുട്ടികൾക്ക് അവരുടെ കോൺഫിഡൻസ് നഷ്ടപ്പെട്ടുപോകുന്നു.',
@@ -532,7 +521,7 @@ const ML: LandingCopy = {
   features: {
     headline: 'ഒറ്റ പ്ലാറ്റ്ഫോം മൂന്ന് റോളുകൾ.',
     subhead:
-      'കുട്ടികൾക്ക് ദിവസവും ഒരു ശീലം, അധ്യാപകർക്ക് കൃത്യമായ ഡാറ്റ, ഉടമകൾക്ക് കാണിക്കാൻ പറ്റുന്ന ഫലം.',
+      'കുട്ടികൾക്ക് ദിവസവും ഒരു ശീലം, അധ്യാപകർക്ക് കൃത്യമായ ഡാറ്റ, ഉടമകൾക്ക് പുരോഗതിയുടെ വ്യക്തമായ ചിത്രം.',
     tablistLabel: 'ഓരോ വിഭാഗത്തിനുമുള്ള സൗകര്യങ്ങൾ',
     tabs: { students: 'കുട്ടികൾ', instructors: 'അധ്യാപകർ', institutes: 'ഇൻസ്റ്റിറ്റ്യൂട്ടുകൾ' },
     students: [
@@ -637,7 +626,7 @@ const ML: LandingCopy = {
       {
         title: 'അധ്യാപക, ഇൻസ്റ്റിറ്റ്യൂട്ട് ഡാഷ്ബോർഡ്',
         description:
-          'ബാച്ചിന്റെ ആക്ടിവിറ്റി, കൊഴിയൽ മുന്നറിയിപ്പ്, ബാൻഡ് പട്ടിക, ഓരോ കുട്ടിയുടെയും വിശദാംശം, ഇൻസ്റ്റിറ്റ്യൂട്ട് തലത്തിലുള്ള റിപ്പോർട്ട് — പങ്കാളി ഇൻസ്റ്റിറ്റ്യൂട്ടുകൾക്കായി ഇപ്പോൾ പൈലറ്റ് ഘട്ടത്തിൽ.',
+          'ബാച്ചിന്റെ ആക്ടിവിറ്റി, കൊഴിയൽ മുന്നറിയിപ്പ്, ബാൻഡ് പട്ടിക, ഓരോ കുട്ടിയുടെയും വിശദാംശം, ഇൻസ്റ്റിറ്റ്യൂട്ട് തലത്തിലുള്ള റിപ്പോർട്ട് — ഇപ്പോൾ പൈലറ്റ് ഘട്ടത്തിൽ.',
       },
     ],
   },
@@ -687,7 +676,7 @@ const ML: LandingCopy = {
     headline: 'നിങ്ങളുടെ ബാച്ച് ശരാശരി',
     headlineAccent: 'ഉയർത്താൻ തയ്യാറാണോ?',
     subhead:
-      'TestCrack പരീക്ഷിക്കുന്ന കേരളത്തിലെ കോച്ചിംഗ് സെന്ററുകൾക്കൊപ്പം ചേരൂ. ആദ്യ ആഴ്ച മുതൽ കണക്കിൽ കാണുന്ന ഫലം.',
+      'TestCrack ആദ്യം പരീക്ഷിക്കുന്ന കേരളത്തിലെ കോച്ചിംഗ് സെന്ററുകളിൽ ഒന്നാകൂ. ആദ്യ ആഴ്ചയിൽത്തന്നെ ഓരോ കുട്ടിക്കും ഡയഗ്നോസ്റ്റിക് റിപ്പോർട്ട്.',
     requestDemo: 'ഡെമോ വേണം',
     pills: {
       onboarding: 'ചിട്ടയായ ഓൺബോർഡിംഗ്',

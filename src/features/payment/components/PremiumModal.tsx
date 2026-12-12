@@ -165,7 +165,7 @@ export const PremiumModal = ({ isOpen, onClose }: PremiumModalProps) => {
         <div className="text-center mt-6 p-4 bg-green-50 rounded-lg">
           <p className="text-sm text-green-700">
             <Check className="h-4 w-4 inline mr-1" />
-            30-day money-back guarantee • Cancel anytime • No hidden fees
+            Cancel anytime • No hidden fees
           </p>
         </div>
       </DialogContent>
