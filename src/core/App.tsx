@@ -30,7 +30,6 @@ const SpeedAssessmentPage = lazy(() => import("@/features/speed-assessment/compo
 const ReadingAssessmentPage = lazy(() => import("@/features/reading-assessment/components/ReadingAssessmentPage"));
 const NotesPage = lazy(() => import("@/features/notes/components/NotesPage"));
 const ProfilePage = lazy(() => import("@/features/profile/components/ProfilePage"));
-const PricingPage = lazy(() => import("@/features/payment/components/PricingPage"));
 const PaymentSuccess = lazy(() => import("@/features/payment/components/PaymentSuccess"));
 const CoursesPage = lazy(() => import("@/features/courses/components/CoursesPage"));
 const CourseDetailPage = lazy(() => import("@/features/courses/components/CourseDetailPage"));
@@ -93,8 +92,6 @@ const Workflow = lazy(() => import("@/features/instructor/components/Workflow"))
 const IeltsWriting = lazy(() => import("@/features/student/components/IeltsWriting"));
 const ListeningPractice = lazy(() => import("@/features/student/components/ListeningPractice"));
 const ReadingPractice = lazy(() => import("@/features/student/components/ReadingPractice"));
-const Dashdemo = lazy(() => import("@/features/home/components/Dashdemo"));
-const Contactpage = lazy(() => import("@/features/home/components/ContactPage"));
 const CourseSection = lazy(() => import("@/features/student/components/CourseSection"));
 const Suggestion = lazy(() => import("@/features/student/components/Suggestions"));
 const SpeakingAssessment = lazy(() => import("@/features/student/components/SpeakingAssessment"));
@@ -109,14 +106,6 @@ const LexiGrid = lazy(() => import("@/features/student/components/LexiGrid"));
 const InternalAssessmentPage = lazy(() => import("@/features/student/components/Assessment"));
 const FullMockAssessment = lazy(() => import("@/features/student/components/FullMockAssessment"));
 const StudentNotEnrolledPage = lazy(() => import("@/features/student/components/StudentNotEnrolledPage"));
-const B2CLoginPage = lazy(() => import("@/features/B-C/pages/B2cloginpage"));
-const B2CStudentDashboard = lazy(() => import("@/features/B-C/pages/B2cstudentdashboard"));
-const BandLadderGame = lazy(() => import("@/features/B-C/games/Bandladdergame"));
-const ConnectorChainGame = lazy(() => import("@/features/B-C/games/Connectorchaingame"));
-const InferenceSprintGame = lazy(() => import("@/features/B-C/games/Inferencesprintgame"));
-const LexiGridGame = lazy(() => import("@/features/B-C/games/Lexigridgame"));
-const SentenceSurgeryGame = lazy(() => import("@/features/B-C/games/Sentencesurgerygame"));
-const TrapSpotterGame = lazy(() => import("@/features/B-C/games/Trapspottergame"));
 import { NotificationsProvider } from "@/features/student/Context/NotificationsContext";
 import { InstructorNotificationsProvider } from "@/features/instructor/Context/InstructorNotificationsContext";
 
@@ -161,11 +150,6 @@ const RouteFallback = () => (
     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-teal-700" />
   </div>
 );
-
-const B2CProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  const email = sessionStorage.getItem('b2c_email');
-  return email ? <>{children}</> : <Navigate to="/b2c/login" replace />;
-};
 
 const LoginRedirect = () => {
   const { profile, loading, profileLoading } = useAuth();
@@ -272,26 +256,19 @@ const AppRoutes = () => {
       <Route path="/" element={<LandingPage />} />
       <Route path="/student/onboarding" element={<RoleProtectedRoute allowedRoles={['STUDENT']}><OnboardingWalkthrough /></RoleProtectedRoute>} />
       <Route path="/student/diagnosis" element={<RoleProtectedRoute allowedRoles={['STUDENT']}><Diagnosis /></RoleProtectedRoute>} />
-      <Route path="/dashdemo" element={<Dashdemo />} />
-      <Route path="/Contact" element={<Contactpage />} />
 
-      <Route path="/b2c/login" element={<B2CLoginPage />} />
-      <Route
-        path="/b2c/dashboard"
-        element={
-          <B2CProtectedRoute>
-            <B2CStudentDashboard />
-          </B2CProtectedRoute>
-        }
-      />
-      <Route path="/b2c/leaderboard" element={<B2CProtectedRoute><B2CStudentDashboard /></B2CProtectedRoute>} />
-
-      <Route path="/b2c/game/lexigrid"         element={<B2CProtectedRoute><LexiGridGame        /></B2CProtectedRoute>} />
-      <Route path="/b2c/game/trap-spotter"     element={<B2CProtectedRoute><TrapSpotterGame     /></B2CProtectedRoute>} />
-      <Route path="/b2c/game/band-ladder"      element={<B2CProtectedRoute><BandLadderGame      /></B2CProtectedRoute>} />
-      <Route path="/b2c/game/sentence-surgery" element={<B2CProtectedRoute><SentenceSurgeryGame /></B2CProtectedRoute>} />
-      <Route path="/b2c/game/inference-sprint" element={<B2CProtectedRoute><InferenceSprintGame /></B2CProtectedRoute>} />
-      <Route path="/b2c/game/connector-chain"  element={<B2CProtectedRoute><ConnectorChainGame  /></B2CProtectedRoute>} />
+      {/* Pages taken off the public site. Each address still resolves, so a link
+          shared earlier never dead-ends:
+          - /Contact showed "Message Sent!" without sending anything. It now opens
+            the demo form on the home page, which stores the request.
+          - /dashdemo played a video of the old design with sample figures.
+          - /pricing was the price list of the earlier notes product.
+          - /b2c was a games demo with no real login and nothing saved. Its code
+            is parked in src/features/B-C and is simply no longer routed. */}
+      <Route path="/Contact" element={<Navigate to="/?demo=1" replace />} />
+      <Route path="/dashdemo" element={<Navigate to="/" replace />} />
+      <Route path="/pricing" element={<Navigate to="/" replace />} />
+      <Route path="/b2c/*" element={<Navigate to="/" replace />} />
 
       <Route element={<RequireActiveInstitute />}>
         <Route path="/institute-owner/dashboard"    element={<RoleProtectedRoute allowedRoles={['INSTITUTE_OWNER']}><InstituteOwnerDashboard /></RoleProtectedRoute>} />
@@ -330,9 +307,11 @@ const AppRoutes = () => {
       <Route path="/auth" element={<Navigate to="/login" replace />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
-      <Route path="/pricing" element={<PricingPage />} />
-      <Route path="/courses" element={<CoursesPage />} />
-      <Route path="/courses/:slug" element={<CourseDetailPage />} />
+      {/* The course catalogue is from the earlier product. It stays available to
+          signed-in users, whose screens still link to it, but is no longer shown
+          to the public. */}
+      <Route path="/courses" element={<RoleProtectedRoute><CoursesPage /></RoleProtectedRoute>} />
+      <Route path="/courses/:slug" element={<RoleProtectedRoute><CourseDetailPage /></RoleProtectedRoute>} />
       <Route path="/dashboard" element={<ManualDashboardAccess />} />
       <Route path="/dashboard/:tab" element={<ManualDashboardAccess />} />
 
