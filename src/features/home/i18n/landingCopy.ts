@@ -6,8 +6,8 @@
  * module from inside a dashboard or feature screen without first agreeing on a
  * real app-wide i18n setup.
  *
- * Structure: everything here is text. Icons, hrefs, statuses, and the numeric
- * hero metric values live in LandingPage.tsx and are keyed against the objects
+ * Structure: everything here is text. Icons, hrefs, and the sample report's band
+ * values live in LandingPage.tsx and are keyed against the objects
  * below, so the two languages can never disagree about where a link points or
  * which icon a card gets.
  *
@@ -48,6 +48,7 @@ type ThreeFeatures = [Feature, Feature, Feature];
 export interface LandingCopy {
   nav: {
     languageGroupLabel: string;
+    login: string;
   };
   authProcessing: string;
   hero: {
@@ -56,11 +57,9 @@ export interface LandingCopy {
     headlineAccent: string;
     subhead: string;
     requestDemo: string;
-    viewDemo: string;
+    /** Heading of the sample report card. */
     diagnosticLabel: string;
-    realBandLabel: string;
-    diagnosticBand: string;
-    realBand: string;
+    /** Caption under the sample report card. Must say it is a sample. */
     engineCaption: string;
   };
   pains: {
@@ -153,13 +152,11 @@ export interface LandingCopy {
           batchReports: string;
           atRiskDetection: string;
           pilotOnboarding: string;
-          viewDemo: string;
         };
       };
       company: {
         heading: string;
         links: {
-          about: string;
           forStudents: string;
           forTutors: string;
           forInstitutes: string;
@@ -168,7 +165,7 @@ export interface LandingCopy {
       };
     };
     copyright: string;
-    badges: { platformLive: string; keralaFirst: string };
+    badges: { pilotStage: string; keralaFirst: string };
   };
   demoModal: {
     title: string;
@@ -181,10 +178,18 @@ export interface LandingCopy {
       whatsapp: { label: string; placeholder: string };
       email: { label: string; placeholder: string };
     };
+    whatsappError: string;
     submit: string;
+    submitting: string;
     disclaimer: string;
+    /** Shown once the request has been saved. */
     sentTitle: string;
     sentBody: string;
+    whatsappNow: string;
+    /** Shown when the request could not be saved: WhatsApp is then the only route. */
+    failTitle: string;
+    failBody: string;
+    whatsappSend: string;
     done: string;
   };
 }
@@ -192,6 +197,7 @@ export interface LandingCopy {
 const EN: LandingCopy = {
   nav: {
     languageGroupLabel: 'Choose page language',
+    login: 'Login',
   },
   authProcessing: 'Verifying your account...',
   hero: {
@@ -201,12 +207,8 @@ const EN: LandingCopy = {
     subhead:
       "A complete education ecosystem for Kerala's coaching institutes — daily drills students stick to, assessments every three days, and a Real Band score tutors can act on.",
     requestDemo: 'Request Demo',
-    viewDemo: 'View Demo',
     diagnosticLabel: 'Diagnostic',
-    realBandLabel: 'Real Band',
-    diagnosticBand: 'Band 5.5',
-    realBand: 'Band 7.5',
-    engineCaption: 'Sample report · via the TestCrack Engine',
+    engineCaption: 'Sample diagnostic report · for illustration',
   },
   pains: {
     eyebrow: 'The Industry Challenge',
@@ -257,7 +259,7 @@ const EN: LandingCopy = {
       {
         title: 'Real Band + Momentum',
         description:
-          'Monthly full-length mocks produce a Real Band score you can trust. Momentum points and daily streaks reward consistency — and unlock extra drills and earned mocks.',
+          'Monthly full-length mocks produce your Real Band score. Momentum points and daily streaks reward consistency — and unlock extra drills and earned mocks.',
       },
     ],
     instructors: [
@@ -330,7 +332,7 @@ const EN: LandingCopy = {
       {
         title: 'Monthly Mock Tests + Real Band',
         description:
-          'Full IELTS simulations across all four skills, producing a Real Band score updated monthly. Motivated students can earn extra mocks with momentum points.',
+          'A full-length mock test across all four skills, producing a Real Band score updated monthly. Motivated students can earn extra mocks with momentum points.',
       },
       {
         title: 'AI Speaking & Writing Scoring',
@@ -349,10 +351,10 @@ const EN: LandingCopy = {
     headline: 'From Diagnostic',
     headlineAccent: 'to Real Band.',
     bodyBefore: 'Nine scoring engines grade every drill, assessment, and mock against ',
-    bodyHighlight: 'official IELTS band descriptors',
+    bodyHighlight: 'IELTS band descriptors',
     bodyAfter:
-      " — updating each student's live competency matrix after every attempt. No guesswork, no inflated scores.",
-    note: 'Scored against IELTS band descriptors, 0–9 scale, rounded to the nearest 0.5.',
+      " — updating each student's live competency matrix after every attempt.",
+    note: 'A TestCrack estimate on a 4.0–9.0 scale, in steps of 0.5. Not an official IELTS result.',
     skills: {
       listening: { name: 'Listening', level: 'Accuracy Engine' },
       reading: { name: 'Reading', level: 'Accuracy Engine' },
@@ -436,13 +438,11 @@ const EN: LandingCopy = {
           batchReports: 'Batch Reports',
           atRiskDetection: 'At-Risk Detection',
           pilotOnboarding: 'Pilot Onboarding',
-          viewDemo: 'View Demo',
         },
       },
       company: {
         heading: 'Company',
         links: {
-          about: 'About TestCrack',
           forStudents: 'For Students',
           forTutors: 'For Tutors',
           forInstitutes: 'For Institutes',
@@ -452,7 +452,7 @@ const EN: LandingCopy = {
     },
     copyright:
       '© 2026 TestCrack. Diagnostic-first IELTS prep for institutes. All rights reserved.',
-    badges: { platformLive: 'Platform Live', keralaFirst: 'Kerala-first EdTech' },
+    badges: { pilotStage: 'Pilot Stage', keralaFirst: 'Kerala-first EdTech' },
   },
   demoModal: {
     title: 'Request a Demo',
@@ -466,18 +466,24 @@ const EN: LandingCopy = {
       whatsapp: { label: 'WhatsApp Number *', placeholder: 'e.g. 9876543210' },
       email: { label: 'Email', placeholder: 'e.g. priya@crestielts.in' },
     },
-    submit: 'Send via WhatsApp',
-    disclaimer:
-      'Opens WhatsApp with your details pre-filled — nothing is sent until you press send there.',
-    sentTitle: 'Request sent!',
+    whatsappError: 'Enter a valid WhatsApp number (10 digits).',
+    submit: 'Send request',
+    submitting: 'Sending…',
+    disclaimer: "We'll use these details to contact you about your demo.",
+    sentTitle: 'Request received!',
     sentBody:
-      "We've opened WhatsApp with your details pre-filled. Hit send there and our team will get back to you within one working day.",
+      "Thanks. We'll contact you on WhatsApp within one working day. For a faster reply, message us now.",
+    whatsappNow: 'Message us on WhatsApp',
+    failTitle: "We couldn't save your request",
+    failBody: 'Please send it to us on WhatsApp instead. Your details are already filled in.',
+    whatsappSend: 'Send on WhatsApp',
     done: 'Done',
   },
 };
 const ML: LandingCopy = {
   nav: {
     languageGroupLabel: 'ഭാഷ തിരഞ്ഞെടുക്കുക',
+    login: 'ലോഗിൻ',
   },
   authProcessing: 'അക്കൗണ്ട് പരിശോധിക്കുന്നു...',
   hero: {
@@ -487,12 +493,8 @@ const ML: LandingCopy = {
     subhead:
       'കേരളത്തിലെ കോച്ചിംഗ് സെന്ററുകൾക്കായി ഒരുക്കിയ പൂർണ പ്ലാറ്റ്ഫോം. കുട്ടികൾ മുടങ്ങാതെ ചെയ്യുന്ന ദിവസേനയുള്ള ഡ്രില്ലുകൾ, മൂന്നു ദിവസം കൂടുമ്പോൾ ഒരു ടെസ്റ്റ്, അധ്യാപകർക്ക് നേരിട്ട് ഉപയോഗിക്കാവുന്ന Real Band സ്കോർ.',
     requestDemo: 'ഡെമോ വേണം',
-    viewDemo: 'ഡെമോ കാണാം',
     diagnosticLabel: 'ഡയഗ്നോസ്റ്റിക്',
-    realBandLabel: 'Real Band',
-    diagnosticBand: 'ബാൻഡ് 5.5',
-    realBand: 'ബാൻഡ് 7.5',
-    engineCaption: 'സാമ്പിൾ റിപ്പോർട്ട് · TestCrack എൻജിൻ വഴി',
+    engineCaption: 'സാമ്പിൾ ഡയഗ്നോസ്റ്റിക് റിപ്പോർട്ട് · ഉദാഹരണം മാത്രം',
   },
   pains: {
     eyebrow: 'ഈ മേഖലയിലെ വെല്ലുവിളി',
@@ -543,7 +545,7 @@ const ML: LandingCopy = {
       {
         title: 'Real Band + മൊമെന്റം',
         description:
-          'മാസത്തിലൊരിക്കൽ മുഴുവൻ മോക്ക് ടെസ്റ്റ്. അതിൽ നിന്ന് വിശ്വസിക്കാവുന്ന Real Band സ്കോർ. മുടങ്ങാതെ ചെയ്യുന്നവർക്ക് മൊമെന്റം പോയിന്റും സ്ട്രീക്കും — അധിക ഡ്രില്ലും എക്സ്ട്രാ മോക്കും കിട്ടും.',
+          'മാസത്തിലൊരിക്കൽ മുഴുവൻ മോക്ക് ടെസ്റ്റ്. അതിൽ നിന്ന് നിങ്ങളുടെ Real Band സ്കോർ. മുടങ്ങാതെ ചെയ്യുന്നവർക്ക് മൊമെന്റം പോയിന്റും സ്ട്രീക്കും — അധിക ഡ്രില്ലും എക്സ്ട്രാ മോക്കും കിട്ടും.',
       },
     ],
     instructors: [
@@ -616,7 +618,7 @@ const ML: LandingCopy = {
       {
         title: 'മാസത്തിലൊരിക്കൽ മോക്ക് ടെസ്റ്റ് + Real Band',
         description:
-          'നാല് സ്കില്ലിലും പൂർണമായ IELTS സിമുലേഷൻ. അതിൽ നിന്ന് മാസംതോറും പുതുക്കുന്ന Real Band സ്കോർ. നന്നായി ചെയ്യുന്ന കുട്ടികൾക്ക് മൊമെന്റം പോയിന്റ് കൊടുത്ത് എക്സ്ട്രാ മോക്ക് നേടാം.',
+          'നാല് സ്കില്ലിലും മുഴുവൻ മോക്ക് ടെസ്റ്റ്. അതിൽ നിന്ന് മാസംതോറും പുതുക്കുന്ന Real Band സ്കോർ. നന്നായി ചെയ്യുന്ന കുട്ടികൾക്ക് മൊമെന്റം പോയിന്റ് കൊടുത്ത് എക്സ്ട്രാ മോക്ക് നേടാം.',
       },
       {
         title: 'AI സ്പീക്കിംഗ് & റൈറ്റിംഗ് സ്കോറിംഗ്',
@@ -635,10 +637,10 @@ const ML: LandingCopy = {
     headline: 'ഡയഗ്നോസ്റ്റിക് മുതൽ',
     headlineAccent: 'Real Band വരെ.',
     bodyBefore: 'ഓരോ ഡ്രില്ലും ടെസ്റ്റും മോക്കും ഒൻപത് എൻജിനുകൾ നോക്കുന്നത് ',
-    bodyHighlight: 'ഔദ്യോഗിക IELTS ബാൻഡ് ഡിസ്ക്രിപ്റ്റർ',
+    bodyHighlight: 'IELTS ബാൻഡ് ഡിസ്ക്രിപ്റ്റർ',
     bodyAfter:
-      ' പ്രകാരമാണ്. ഓരോ തവണയും കുട്ടിയുടെ കോംപിറ്റൻസി മാട്രിക്സ് അപ്ഡേറ്റ് ആകും. ഊഹമില്ല, സ്കോർ പെരുപ്പിച്ചു കാണിക്കലുമില്ല.',
-    note: 'IELTS ബാൻഡ് ഡിസ്ക്രിപ്റ്റർ പ്രകാരം, 0–9 സ്കെയിലിൽ, അടുത്ത 0.5-ലേക്ക്.',
+      ' പ്രകാരമാണ്. ഓരോ തവണയും കുട്ടിയുടെ കോംപിറ്റൻസി മാട്രിക്സ് അപ്ഡേറ്റ് ആകും.',
+    note: 'ഇത് TestCrack-ന്റെ ഏകദേശ സ്കോറാണ്: 4.0 മുതൽ 9.0 വരെ, 0.5 വീതം. ഔദ്യോഗിക IELTS ഫലമല്ല.',
     skills: {
       listening: { name: 'Listening', level: 'കൃത്യത എൻജിൻ' },
       reading: { name: 'Reading', level: 'കൃത്യത എൻജിൻ' },
@@ -722,13 +724,11 @@ const ML: LandingCopy = {
           batchReports: 'ബാച്ച് റിപ്പോർട്ട്',
           atRiskDetection: 'കൊഴിയൽ മുന്നറിയിപ്പ്',
           pilotOnboarding: 'പൈലറ്റ് ഓൺബോർഡിംഗ്',
-          viewDemo: 'ഡെമോ കാണാം',
         },
       },
       company: {
         heading: 'കമ്പനി',
         links: {
-          about: 'TestCrack-നെക്കുറിച്ച്',
           forStudents: 'കുട്ടികൾക്കായി',
           forTutors: 'അധ്യാപകർക്കായി',
           forInstitutes: 'ഇൻസ്റ്റിറ്റ്യൂട്ടുകൾക്കായി',
@@ -738,7 +738,7 @@ const ML: LandingCopy = {
     },
     copyright:
       '© 2026 TestCrack. ഇൻസ്റ്റിറ്റ്യൂട്ടുകൾക്കുള്ള IELTS പരിശീലനം. എല്ലാ അവകാശങ്ങളും നിക്ഷിപ്തം.',
-    badges: { platformLive: 'പ്ലാറ്റ്ഫോം സജീവം', keralaFirst: 'കേരളത്തിന്റെ സ്വന്തം എഡ്‌ടെക്' },
+    badges: { pilotStage: 'പൈലറ്റ് ഘട്ടം', keralaFirst: 'കേരളത്തിന്റെ സ്വന്തം എഡ്‌ടെക്' },
   },
   demoModal: {
     title: 'ഡെമോ ബുക്ക് ചെയ്യൂ',
@@ -752,12 +752,17 @@ const ML: LandingCopy = {
       whatsapp: { label: 'WhatsApp നമ്പർ *', placeholder: 'ഉദാ. 9876543210' },
       email: { label: 'ഇമെയിൽ', placeholder: 'ഉദാ. priya@crestielts.in' },
     },
-    submit: 'WhatsApp-ൽ അയക്കൂ',
-    disclaimer:
-      'നിങ്ങളുടെ വിവരങ്ങൾ ചേർത്ത് WhatsApp തുറക്കും. അവിടെ send അമർത്തുന്നതുവരെ ഒന്നും പോകില്ല.',
-    sentTitle: 'അയച്ചു!',
+    whatsappError: 'ശരിയായ WhatsApp നമ്പർ നൽകൂ (10 അക്കം).',
+    submit: 'അയക്കൂ',
+    submitting: 'അയക്കുന്നു…',
+    disclaimer: 'ഡെമോയെക്കുറിച്ച് നിങ്ങളെ ബന്ധപ്പെടാൻ ഈ വിവരങ്ങൾ ഉപയോഗിക്കും.',
+    sentTitle: 'അപേക്ഷ കിട്ടി!',
     sentBody:
-      'വിവരങ്ങൾ ചേർത്ത് WhatsApp തുറന്നിട്ടുണ്ട്. അവിടെ send അമർത്തൂ. ഒരു പ്രവൃത്തി ദിവസത്തിനകം ഞങ്ങളുടെ ടീം ബന്ധപ്പെടും.',
+      'നന്ദി. ഒരു പ്രവൃത്തി ദിവസത്തിനകം ഞങ്ങൾ WhatsApp-ൽ ബന്ധപ്പെടും. വേഗം മറുപടി വേണമെങ്കിൽ ഇപ്പോൾത്തന്നെ മെസേജ് അയക്കാം.',
+    whatsappNow: 'WhatsApp-ൽ മെസേജ് അയക്കൂ',
+    failTitle: 'അപേക്ഷ സേവ് ചെയ്യാനായില്ല',
+    failBody: 'പകരം WhatsApp-ൽ അയക്കൂ. നിങ്ങളുടെ വിവരങ്ങൾ മെസേജിൽ ചേർത്തിട്ടുണ്ട്.',
+    whatsappSend: 'WhatsApp-ൽ അയക്കൂ',
     done: 'ശരി',
   },
 };

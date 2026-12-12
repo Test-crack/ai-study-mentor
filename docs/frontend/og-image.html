@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  Source for public/og.png — the picture WhatsApp, LinkedIn and others show
+  when someone shares a testcrack.com link.
+
+  To regenerate after changing the wording:
+    1. Open this file in Chrome.
+    2. Set the window to exactly 1200 x 630 (DevTools > device toolbar).
+    3. Capture a screenshot (DevTools > Run command > "Capture screenshot").
+    4. Save it as public/og.png and keep it under about 300 KB.
+
+  Keep the wording in step with the og: tags in index.html. No result claims
+  and no sample scores here: at thumbnail size a "sample" label cannot be read.
+-->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:#0E1F2B;color:#F6F7F3;font-family:'IBM Plex Sans',sans-serif;position:relative}
+.grid{position:absolute;inset:0;opacity:.07;background-image:linear-gradient(to right,#2EE8A6 1px,transparent 1px),linear-gradient(to bottom,#2EE8A6 1px,transparent 1px);background-size:72px 72px}
+.glow{position:absolute;right:-140px;top:120px;width:520px;height:520px;border-radius:50%;background:#087F73;opacity:.32;filter:blur(150px)}
+.wrap{position:absolute;inset:0;padding:64px 72px;display:flex;flex-direction:column;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:16px}
+.brand svg{width:54px;height:54px}
+.brand span{font-family:'Manrope';font-weight:800;font-size:38px;letter-spacing:-.03em}
+.eyebrow{display:flex;align-items:center;gap:16px;font-family:'JetBrains Mono';font-size:19px;letter-spacing:.2em;text-transform:uppercase;color:#2EE8A6;margin-bottom:22px}
+.eyebrow i{display:block;width:36px;height:2px;background:#2EE8A6}
+h1{font-family:'Manrope';font-weight:800;font-size:70px;line-height:1.06;letter-spacing:-.035em;color:#fff;max-width:730px}
+h1 b{color:#2EE8A6;font-weight:800}
+.foot{display:flex;align-items:center;justify-content:space-between;font-family:'JetBrains Mono';font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:#8FA0A8}
+.foot strong{color:#F6F7F3;font-weight:500}
+.tiles{position:absolute;right:72px;top:206px;width:300px;display:grid;grid-template-columns:1fr;gap:14px}
+.tile{border:1px solid rgba(246,247,243,.16);background:rgba(246,247,243,.06);border-radius:14px;padding:16px 22px;font-family:'JetBrains Mono';font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:#B7C4C9;display:flex;align-items:center;gap:14px}
+.tile i{display:block;width:10px;height:10px;border-radius:50%;background:#7FBFB6}
+.tile.w{border-color:rgba(232,117,61,.6);background:rgba(232,117,61,.10);color:#E8753D}
+.tile.w i{background:#E8753D}
+</style></head>
+<body>
+<div class="grid"></div><div class="glow"></div>
+<div class="tiles">
+  <div class="tile"><i></i>Listening</div>
+  <div class="tile"><i></i>Reading</div>
+  <div class="tile w"><i></i>Writing</div>
+  <div class="tile"><i></i>Speaking</div>
+</div>
+<div class="wrap">
+  <div class="brand">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><rect x="4" y="4" width="42" height="42" rx="10" fill="#1B2D4B" stroke="rgba(246,247,243,.25)" stroke-width="1.5"/><rect x="54" y="4" width="42" height="42" rx="10" fill="#8A68C8"/><rect x="4" y="54" width="42" height="42" rx="10" fill="#F1A91C"/><rect x="54" y="54" width="42" height="42" rx="10" fill="#2BB59C"/></svg>
+    <span>TestCrack</span>
+  </div>
+  <div>
+    <div class="eyebrow"><i></i>For coaching institutes</div>
+    <h1>Diagnostic-first IELTS prep <b>for your institute.</b></h1>
+  </div>
+  <div class="foot"><strong>testcrack.com</strong><span>Kochi, Kerala</span></div>
+</div>
+</body></html>
