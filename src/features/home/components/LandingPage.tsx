@@ -2,18 +2,18 @@ import { Fragment, useEffect, useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent } from '@/shared/components/ui/card';
 import { Badge } from '@/shared/components/ui/badge';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 
 import testcrackLogo from '@/assets/testcrack-logo.svg';
 import LanguageToggle from './LanguageToggle';
 import { useLandingLanguage } from '../hooks/useLandingLanguage';
+import { isValidWhatsapp, saveDemoRequest } from '../services/demoRequests';
 import '../styles/landingMalayalam.css';
 import {
   GraduationCap,
   Zap,
-  User,
   Target,
   Cpu,
   FileBarChart,
@@ -41,18 +41,16 @@ import TrendingDown from 'lucide-react/dist/esm/icons/trending-down';
 import Hourglass from 'lucide-react/dist/esm/icons/hourglass';
 import RefreshCw from 'lucide-react/dist/esm/icons/refresh-cw';
 import ArrowRight from 'lucide-react/dist/esm/icons/arrow-right';
-import ArrowUp from 'lucide-react/dist/esm/icons/arrow-up';
 
 import Mic from 'lucide-react/dist/esm/icons/mic';
 import Laptop from 'lucide-react/dist/esm/icons/laptop';
 import Flame from 'lucide-react/dist/esm/icons/flame';
-import Play from 'lucide-react/dist/esm/icons/play';
 
 const DEMO_WHATSAPP_NUMBER = '919995684689';
 
 /**
  * Non-text parts of the page, keyed to match src/features/home/i18n/landingCopy.ts.
- * Icons, links, and statuses live here so English and Malayalam can never drift
+ * Icons, links, and anchor ids live here so English and Malayalam can never drift
  * apart on where a link points or which icon a card gets — the copy file holds
  * text and nothing else.
  */
@@ -71,16 +69,32 @@ const TAB_NAV_ICONS: Record<TabId, typeof GraduationCap> = {
   institutes: Building2,
 };
 
+/** `id` is the anchor the footer links jump to. */
 const TOOL_META = [
-  { icon: Target, status: 'LIVE' },
-  { icon: Zap, status: 'LIVE' },
-  { icon: Cpu, status: 'LIVE' },
-  { icon: Laptop, status: 'LIVE' },
-  { icon: Mic, status: 'LIVE' },
-  { icon: LayoutDashboard, status: 'BETA' },
+  { icon: Target, id: 'tool-diagnostic' },
+  { icon: Zap, id: 'tool-drills' },
+  { icon: Cpu, id: 'tool-assessments' },
+  { icon: Laptop, id: 'tool-mocks' },
+  { icon: Mic, id: 'tool-scoring' },
+  { icon: LayoutDashboard, id: 'tool-dashboards' },
 ] as const;
 
 const SKILL_KEYS = ['listening', 'reading', 'writing', 'speaking'] as const;
+type SkillKey = (typeof SKILL_KEYS)[number];
+
+/**
+ * Band values for the hero's sample diagnostic card. They are invented, for
+ * illustration only, and the card says so. The lowest one is highlighted the
+ * way the product points a tutor at a student's weakest skill. Keep this a
+ * single starting-point report: no before/after pair, no improvement figure.
+ */
+const SAMPLE_DIAGNOSTIC: Record<SkillKey, string> = {
+  listening: '6.0',
+  reading: '5.5',
+  writing: '5.0',
+  speaking: '5.5',
+};
+const SAMPLE_WEAKEST: SkillKey = 'writing';
 
 const HOW_IT_WORKS_META = [
   { step: '01', icon: Target },
@@ -92,49 +106,61 @@ const CTA_PILL_ICONS = { onboarding: Zap, outreach: MessageSquareText } as const
 
 /**
  * Footer link targets. Labels come from the copy file, matched by these keys.
+ *
+ * Every entry leads somewhere real: a section of this page (with `tab` naming
+ * the audience tab to open first), or the demo form. Do not add a link here
+ * until the thing it names exists — a link that goes nowhere costs trust.
  */
 const FOOTER_SECTIONS = [
   {
     key: 'platform',
     links: [
-      { key: 'diagnosticAssessment', href: '#' },
-      { key: 'dailyDrillEngine', href: '#' },
-      { key: 'lexigrid', href: '#' },
-      { key: 'adaptiveAssessments', href: '#' },
-      { key: 'mockTests', href: '#' },
-      { key: 'aiScoring', href: '#' },
+      { key: 'diagnosticAssessment', href: '#tool-diagnostic' },
+      { key: 'dailyDrillEngine', href: '#tool-drills' },
+      { key: 'lexigrid', href: '#tool-drills' },
+      { key: 'adaptiveAssessments', href: '#tool-assessments' },
+      { key: 'mockTests', href: '#tool-mocks' },
+      { key: 'aiScoring', href: '#scoring' },
     ],
   },
   {
     key: 'institutes',
     links: [
-      { key: 'commandCenter', href: '#' },
-      { key: 'tutorDashboards', href: '#' },
-      { key: 'batchReports', href: '#' },
-      { key: 'atRiskDetection', href: '#' },
-      { key: 'pilotOnboarding', href: '#' },
-      { key: 'viewDemo', href: '/dashdemo' },
+      { key: 'commandCenter', href: '#features', tab: 'institutes' },
+      { key: 'tutorDashboards', href: '#features', tab: 'instructors' },
+      { key: 'batchReports', href: '#features', tab: 'institutes' },
+      { key: 'atRiskDetection', href: '#features', tab: 'instructors' },
+      { key: 'pilotOnboarding', href: '#pilot' },
     ],
   },
   {
     key: 'company',
     links: [
-      { key: 'about', href: '#' },
-      { key: 'forStudents', href: '#' },
-      { key: 'forTutors', href: '#' },
-      { key: 'forInstitutes', href: '#' },
+      { key: 'forStudents', href: '#features', tab: 'students' },
+      { key: 'forTutors', href: '#features', tab: 'instructors' },
+      { key: 'forInstitutes', href: '#features', tab: 'institutes' },
       { key: 'requestDemo', href: '#', isDemo: true },
     ],
   },
 ] as const;
 
 const DEMO_FIELDS = [
-  { field: 'name', type: 'text' },
-  { field: 'institute', type: 'text' },
-  { field: 'city', type: 'text' },
-  { field: 'whatsapp', type: 'tel' },
-  { field: 'email', type: 'email' },
+  { field: 'name', type: 'text', autoComplete: 'name' },
+  { field: 'institute', type: 'text', autoComplete: 'organization' },
+  { field: 'city', type: 'text', autoComplete: 'address-level2' },
+  { field: 'whatsapp', type: 'tel', autoComplete: 'tel' },
+  { field: 'email', type: 'email', autoComplete: 'email' },
 ] as const;
+
+const EMPTY_DEMO_FORM = { name: '', institute: '', city: '', whatsapp: '', email: '' };
+
+/**
+ * form    — the visitor is filling it in
+ * saving  — the request is on its way to storage
+ * saved   — confirmed stored; WhatsApp is now an optional faster route
+ * failed  — not stored; WhatsApp is the only route, and the page says so
+ */
+type DemoStatus = 'form' | 'saving' | 'saved' | 'failed';
 
 const LandingPage = () => {
   const navigate = useNavigate();
@@ -142,32 +168,52 @@ const LandingPage = () => {
   const { lang, setLang, copy } = useLandingLanguage();
   const [processingAuth, setProcessingAuth] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>('students');
-  const [demoModalOpen, setDemoModalOpen] = useState(false);
-  const [demoSubmitted, setDemoSubmitted] = useState(false);
-  const [demoForm, setDemoForm] = useState({
-    name: '',
-    institute: '',
-    city: '',
-    whatsapp: '',
-    email: '',
-  });
+  // `/?demo=1` opens the form straight away. The old /Contact address redirects
+  // here, so a link that was shared before still lands on a form that works.
+  const [demoModalOpen, setDemoModalOpen] = useState(
+    () => new URLSearchParams(window.location.search).get('demo') === '1'
+  );
+  const [demoStatus, setDemoStatus] = useState<DemoStatus>('form');
+  const [whatsappInvalid, setWhatsappInvalid] = useState(false);
+  const [demoForm, setDemoForm] = useState(EMPTY_DEMO_FORM);
 
   const handleDemoField = (field: keyof typeof demoForm, value: string) => {
     setDemoForm((prev) => ({ ...prev, [field]: value }));
+    if (field === 'whatsapp') setWhatsappInvalid(false);
   };
 
-  const handleDemoSubmit = () => {
-    if (!demoForm.name.trim() || !demoForm.institute.trim() || !demoForm.whatsapp.trim()) return;
-    const message = encodeURIComponent(
-      `Hi TestCrack team! I'd like to request a demo.\n\nName: ${demoForm.name}\nInstitute: ${demoForm.institute}\nCity: ${demoForm.city || '-'}\nWhatsApp: ${demoForm.whatsapp}\nEmail: ${demoForm.email || '-'}`
-    );
-    window.open(`https://wa.me/${DEMO_WHATSAPP_NUMBER}?text=${message}`, '_blank');
-    setDemoSubmitted(true);
+  const demoRequiredMissing =
+    !demoForm.name.trim() || !demoForm.institute.trim() || !demoForm.whatsapp.trim();
+
+  /** WhatsApp chat with the visitor's details already written out. */
+  const demoWhatsappUrl = `https://wa.me/${DEMO_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    `Hi TestCrack team! I'd like to request a demo.\n\nName: ${demoForm.name}\nInstitute: ${demoForm.institute}\nCity: ${demoForm.city || '-'}\nWhatsApp: ${demoForm.whatsapp}\nEmail: ${demoForm.email || '-'}`
+  )}`;
+
+  // The request is stored first. Only then is WhatsApp offered, as a link the
+  // visitor taps themselves, so nothing depends on them pressing send there.
+  // The result shown is the real one: "received" only when it was stored.
+  const handleDemoSubmit = async () => {
+    if (demoStatus === 'saving' || demoRequiredMissing) return;
+    if (!isValidWhatsapp(demoForm.whatsapp)) {
+      setWhatsappInvalid(true);
+      return;
+    }
+    setDemoStatus('saving');
+    const saved = await saveDemoRequest({ ...demoForm, language: lang });
+    setDemoStatus(saved ? 'saved' : 'failed');
   };
 
   const closeDemoModal = () => {
     setDemoModalOpen(false);
-    setDemoSubmitted(false);
+    // A stored request is finished with. An unsaved one keeps its details so
+    // the visitor can try again without retyping.
+    if (demoStatus === 'saved') setDemoForm(EMPTY_DEMO_FORM);
+    if (demoStatus !== 'saving') setDemoStatus('form');
+    // Drop `?demo=1` so a refresh does not reopen a form the visitor closed.
+    if (window.location.search.includes('demo=1')) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
   };
 
   useEffect(() => {
@@ -220,11 +266,21 @@ const LandingPage = () => {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-brand-ink border-b border-brand-line-12 transform-gpu">
         <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 gap-3">
-            <div className="flex items-center space-x-2">
-              <img src={testcrackLogo} alt="TestCrack" className="h-9 w-9 object-contain" />
-              <span className="font-manrope text-xl font-extrabold tracking-[-0.03em] text-brand-bg">TestCrack</span>
+            <div className="flex min-w-0 items-center space-x-2">
+              <img src={testcrackLogo} alt="TestCrack" className="h-9 w-9 shrink-0 object-contain" />
+              {/* Below 360px there is no room for the name beside the language
+                  switch and Login, so only the mark shows there. */}
+              <span className="hidden min-[360px]:inline truncate font-manrope text-xl font-extrabold tracking-[-0.03em] text-brand-bg">TestCrack</span>
             </div>
-            <LanguageToggle value={lang} onChange={setLang} groupLabel={copy.nav.languageGroupLabel} />
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <LanguageToggle value={lang} onChange={setLang} groupLabel={copy.nav.languageGroupLabel} />
+              <Link
+                to="/login"
+                className="whitespace-nowrap rounded-md border border-brand-line-25 px-3 py-1.5 text-[12.5px] sm:text-[13.5px] font-semibold leading-tight text-brand-bg transition-colors duration-150 hover:border-brand-line-60 hover:bg-brand-wash-06 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-teal"
+              >
+                {copy.nav.login}
+              </Link>
+            </div>
           </div>
         </div>
       </nav>
@@ -277,60 +333,40 @@ const LandingPage = () => {
                   {copy.hero.requestDemo}
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                 </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => navigate('/dashdemo')}
-                  className="h-auto rounded-md border border-brand-line-25 bg-transparent px-6 py-3 text-[14.5px] font-semibold text-brand-bg shadow-none transition-colors duration-150 hover:border-brand-line-60 hover:bg-brand-wash-06 active:scale-95"
-                >
-                  <Play className="mr-2 h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                  {copy.hero.viewDemo}
-                </Button>
               </div>
 
             </div>
 
-            {/* RIGHT — explicit before/after comparison. Diagnostic and Real Band sit
-                side by side at every breakpoint; the middle column is a slim connector
-                (engine badge + drifting arrow). It is labelled as a sample report:
-                no outcome figure is shown until it can be verified. */}
-            <div className="relative rounded-2xl border border-brand-line-16 bg-brand-ink/60 backdrop-blur-sm px-4 py-8 sm:px-8 sm:py-10 lg:justify-self-end lg:w-[94%] lg:translate-x-3 xl:translate-x-5">
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-6">
-
-                {/* Before */}
-                <div className="flex flex-col items-center gap-2.5 sm:gap-3 text-center">
-                  <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-xl bg-white/95 border border-brand-teal-300/25">
-                    <User className="h-7 w-7 sm:h-8 sm:w-8 text-brand-teal-600" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="font-jetbrains text-[9px] sm:text-[10.5px] uppercase tracking-[0.14em] text-brand-teal-300">{copy.hero.diagnosticLabel}</p>
-                    <p className="mt-1 font-jetbrains text-[15px] sm:text-[18px] font-bold text-white whitespace-nowrap">{copy.hero.diagnosticBand}</p>
-                  </div>
-                </div>
-
-                {/* Connector: engine badge, drifting arrow */}
-                <div className="flex flex-col items-center gap-2 px-0.5 sm:px-2">
-                  <div className="relative">
-                    <div className="absolute inset-0 rounded-full bg-gradient-to-r from-brand-teal to-brand-warm opacity-40 blur-md animate-pulse" aria-hidden="true" />
-                    <div className="relative flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-full border-2 border-white/10 bg-gradient-to-br from-brand-ink-deep via-brand-teal to-brand-warm shadow-xl">
-                      <Cpu className="h-4 w-4 sm:h-5 sm:w-5 text-white animate-[spin_10s_linear_infinite]" aria-hidden="true" />
+            {/* RIGHT — one sample diagnostic report: the four skill bands a tutor
+                sees for a student in week one, with the weakest skill marked.
+                It is a single starting point, not a before/after, and it is
+                labelled as a sample. No improvement figure belongs here until
+                there is real pilot data behind it. */}
+            <div className="relative rounded-2xl border border-brand-line-16 bg-brand-ink/60 backdrop-blur-sm px-5 py-7 sm:px-8 sm:py-9 lg:justify-self-end lg:w-[94%] lg:translate-x-3 xl:translate-x-5">
+              <p className="mb-5 font-jetbrains text-[10.5px] uppercase tracking-[0.16em] text-brand-teal-300">
+                {copy.hero.diagnosticLabel}
+              </p>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                {SKILL_KEYS.map((key) => {
+                  const weakest = key === SAMPLE_WEAKEST;
+                  return (
+                    <div
+                      key={key}
+                      className={`rounded-xl border px-4 py-4 sm:px-5 sm:py-5 ${
+                        weakest ? 'border-brand-warm/60 bg-brand-warm/10' : 'border-brand-line-16 bg-brand-wash-06'
+                      }`}
+                    >
+                      <p className={`font-jetbrains text-[10px] sm:text-[10.5px] uppercase tracking-[0.14em] ${weakest ? 'text-brand-warm' : 'text-brand-on-ink-mute'}`}>
+                        {copy.engines.skills[key].name}
+                      </p>
+                      <p className="mt-1.5 font-jetbrains text-[22px] sm:text-[26px] font-bold leading-none text-white">
+                        {SAMPLE_DIAGNOSTIC[key]}
+                      </p>
                     </div>
-                  </div>
-                  <ArrowUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-brand-warm animate-arrow-drift" aria-hidden="true" />
-                </div>
-
-                {/* After */}
-                <div className="flex flex-col items-center gap-2.5 sm:gap-3 text-center">
-                  <div className="flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-xl bg-white/95 border border-brand-warm/25">
-                    <User className="h-7 w-7 sm:h-8 sm:w-8 text-brand-warm" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="font-jetbrains text-[9px] sm:text-[10.5px] uppercase tracking-[0.14em] text-brand-warm">{copy.hero.realBandLabel}</p>
-                    <p className="mt-1 font-jetbrains text-[15px] sm:text-[18px] font-bold text-white whitespace-nowrap">{copy.hero.realBand}</p>
-                  </div>
-                </div>
-
+                  );
+                })}
               </div>
-              <p className="mt-6 sm:mt-7 text-center font-jetbrains text-[10px] sm:text-[10.5px] uppercase tracking-[0.16em] text-brand-on-ink-mute">
+              <p className="mt-6 text-center font-jetbrains text-[10px] sm:text-[10.5px] uppercase tracking-[0.16em] text-brand-on-ink-mute">
                 {copy.hero.engineCaption}
               </p>
             </div>
@@ -379,7 +415,7 @@ const LandingPage = () => {
       </section>
 
       {/* Features Section */}
-      <section className="relative py-24 px-4 sm:px-6 lg:px-8 overflow-hidden bg-white">
+      <section id="features" className="relative scroll-mt-16 py-24 px-4 sm:px-6 lg:px-8 overflow-hidden bg-white">
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center mb-16">
             <h2 className="font-manrope text-4xl sm:text-5xl font-extrabold text-brand-ink mb-4 leading-[1.1] tracking-[-0.04em]">{copy.features.headline}</h2>
@@ -448,25 +484,13 @@ const LandingPage = () => {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-brand-line border border-brand-line">
             {TOOL_META.map((meta, index) => (
-              <Card key={index} className="border-0 bg-white rounded-none shadow-none transform-gpu flex flex-col h-full">
+              <Card key={index} id={meta.id} className="scroll-mt-20 border-0 bg-white rounded-none shadow-none transform-gpu flex flex-col h-full">
                 <CardContent className="p-8 flex flex-col h-full relative">
                   <div className="p-3 bg-brand-teal-wash rounded-[4px] w-fit mb-6" aria-hidden="true">
                     <meta.icon className="h-6 w-6 text-brand-teal" />
                   </div>
                   <h3 className="font-manrope text-[20px] font-bold text-brand-ink mb-4 tracking-[-0.02em]">{copy.tools.items[index].title}</h3>
-                  <p className="text-brand-text-mute text-[14.5px] leading-[1.7] mb-8 flex-grow">{copy.tools.items[index].description}</p>
-                  <div className="mt-auto">
-                    <Badge
-                      variant="secondary"
-                      className={`px-3 py-1 font-jetbrains text-[10.5px] font-normal tracking-[0.14em] uppercase rounded-[4px] border ${
-                        meta.status === 'LIVE'
-                          ? 'bg-brand-teal-wash text-brand-teal border-brand-teal-tint hover:bg-brand-teal-wash'
-                          : 'bg-brand-warm-tint text-brand-warm border-[#F7D9C7] hover:bg-brand-warm-tint'
-                      }`}
-                    >
-                      {meta.status}
-                    </Badge>
-                  </div>
+                  <p className="text-brand-text-mute text-[14.5px] leading-[1.7] flex-grow">{copy.tools.items[index].description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -475,7 +499,7 @@ const LandingPage = () => {
       </section>
 
       {/* Common Ground Section */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white overflow-hidden">
+      <section id="scoring" className="scroll-mt-16 py-24 px-4 sm:px-6 lg:px-8 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div className="flex flex-col">
@@ -551,7 +575,7 @@ const LandingPage = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-brand-ink relative overflow-hidden">
+      <section id="pilot" className="scroll-mt-16 py-24 px-4 sm:px-6 lg:px-8 bg-brand-ink relative overflow-hidden">
         <div className="max-w-5xl mx-auto relative z-10">
           <Card className="border border-brand-line-16 bg-transparent rounded-none shadow-none overflow-hidden py-12 transform-gpu">
             <CardContent className="text-center space-y-8">
@@ -590,7 +614,7 @@ const LandingPage = () => {
       </section>
 
       {/* ── CONTACT SECTION ── */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden">
+      <section id="contact" className="scroll-mt-16 py-24 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden">
         <div className="max-w-4xl mx-auto relative">
 
           <div className="text-center mb-14">
@@ -751,6 +775,7 @@ const LandingPage = () => {
                           ) : (
                             <a
                               href={link.href}
+                              onClick={'tab' in link ? () => setActiveTab(link.tab) : undefined}
                               className="text-[14px] text-brand-on-ink hover:text-brand-bg transition-colors duration-150 flex items-center gap-1.5 group"
                             >
                               <span className="w-1 h-1 shrink-0 rounded-full bg-brand-teal opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
@@ -781,7 +806,7 @@ const LandingPage = () => {
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#0C2E2A] border border-[#12463F] font-jetbrains text-[10.5px] text-brand-teal-soft uppercase tracking-[0.14em]">
                 <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-brand-teal-soft animate-pulse" aria-hidden="true" />
-                {copy.footer.badges.platformLive}
+                {copy.footer.badges.pilotStage}
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#12283A] border border-[#1D3A50] font-jetbrains text-[10.5px] text-brand-on-ink uppercase tracking-[0.14em]">
                 <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -797,7 +822,7 @@ const LandingPage = () => {
       {/* Demo Request Modal */}
       {demoModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center px-4 bg-brand-ink/70" onClick={closeDemoModal}>
-          <div className="w-full max-w-md bg-white border border-brand-line overflow-hidden" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+          <div className="w-full max-w-md max-h-[92vh] overflow-y-auto bg-white border border-brand-line" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
             <div className="flex items-center justify-between px-6 py-4 border-b border-brand-line bg-brand-bg">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 bg-brand-teal rounded-[4px]" aria-hidden="true">
@@ -809,41 +834,89 @@ const LandingPage = () => {
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            {demoSubmitted ? (
-              <div className="px-6 py-10 text-center space-y-4">
-                <div className="mx-auto w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center" aria-hidden="true">
-                  <ShieldCheck className="h-7 w-7 text-emerald-500" />
+            {demoStatus === 'saved' || demoStatus === 'failed' ? (
+              <div className="px-6 py-10 text-center space-y-4" role="status">
+                {demoStatus === 'saved' ? (
+                  <div className="mx-auto w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center" aria-hidden="true">
+                    <ShieldCheck className="h-7 w-7 text-emerald-500" />
+                  </div>
+                ) : (
+                  <div className="mx-auto w-14 h-14 rounded-full bg-brand-warm-tint flex items-center justify-center" aria-hidden="true">
+                    <AlertTriangle className="h-7 w-7 text-brand-warm" />
+                  </div>
+                )}
+                <h4 className="font-manrope text-[20px] font-bold text-brand-ink tracking-[-0.02em]">
+                  {demoStatus === 'saved' ? copy.demoModal.sentTitle : copy.demoModal.failTitle}
+                </h4>
+                <p className="text-[14.5px] text-brand-text-mute leading-[1.7]">
+                  {demoStatus === 'saved' ? copy.demoModal.sentBody : copy.demoModal.failBody}
+                </p>
+                <div className="flex flex-col gap-3 pt-2">
+                  <a
+                    href={demoWhatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center rounded-md bg-brand-teal px-4 py-3 text-[15.5px] font-semibold text-white transition-colors duration-150 hover:bg-brand-teal-dark"
+                  >
+                    <MessageSquareText className="mr-2 h-5 w-5 shrink-0" aria-hidden="true" />
+                    {demoStatus === 'saved' ? copy.demoModal.whatsappNow : copy.demoModal.whatsappSend}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={closeDemoModal}
+                    className="rounded-md px-4 py-2.5 text-[14.5px] font-semibold text-brand-text-mute transition-colors duration-150 hover:text-brand-ink"
+                  >
+                    {copy.demoModal.done}
+                  </button>
                 </div>
-                <h4 className="font-manrope text-[20px] font-bold text-brand-ink tracking-[-0.02em]">{copy.demoModal.sentTitle}</h4>
-                <p className="text-[14.5px] text-brand-text-mute leading-[1.7]">{copy.demoModal.sentBody}</p>
-                <Button onClick={closeDemoModal} className="rounded-md bg-brand-teal hover:bg-brand-teal-dark text-white font-semibold text-[15.5px] transition-colors duration-150">{copy.demoModal.done}</Button>
               </div>
             ) : (
-              <div className="px-6 py-6 space-y-4">
+              <form
+                className="px-6 py-6 space-y-4"
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleDemoSubmit();
+                }}
+              >
                 <p className="text-[14.5px] text-brand-text-mute leading-[1.7]">{copy.demoModal.intro}</p>
-                {DEMO_FIELDS.map((input) => (
-                  <div key={input.field} className="space-y-1.5">
-                    <label htmlFor={`demo-${input.field}`} className="font-jetbrains text-[10.5px] text-brand-text-mute uppercase tracking-[0.14em]">{copy.demoModal.fields[input.field].label}</label>
-                    <input
-                      id={`demo-${input.field}`}
-                      type={input.type}
-                      value={demoForm[input.field]}
-                      onChange={(e) => handleDemoField(input.field, e.target.value)}
-                      placeholder={copy.demoModal.fields[input.field].placeholder}
-                      className="w-full px-4 py-2.5 rounded-[4px] border border-brand-line text-[14.5px] text-brand-text placeholder:text-brand-text-mute focus:outline-none focus:border-brand-teal transition-colors duration-150"
-                    />
-                  </div>
-                ))}
+                {DEMO_FIELDS.map((input) => {
+                  const invalid = input.field === 'whatsapp' && whatsappInvalid;
+                  return (
+                    <div key={input.field} className="space-y-1.5">
+                      <label htmlFor={`demo-${input.field}`} className="font-jetbrains text-[10.5px] text-brand-text-mute uppercase tracking-[0.14em]">{copy.demoModal.fields[input.field].label}</label>
+                      <input
+                        id={`demo-${input.field}`}
+                        type={input.type}
+                        autoComplete={input.autoComplete}
+                        inputMode={input.field === 'whatsapp' ? 'tel' : undefined}
+                        value={demoForm[input.field]}
+                        onChange={(e) => handleDemoField(input.field, e.target.value)}
+                        placeholder={copy.demoModal.fields[input.field].placeholder}
+                        aria-invalid={invalid || undefined}
+                        aria-describedby={invalid ? 'demo-whatsapp-error' : undefined}
+                        className={`w-full px-4 py-2.5 rounded-[4px] border text-[14.5px] text-brand-text placeholder:text-brand-text-mute focus:outline-none transition-colors duration-150 ${
+                          invalid ? 'border-brand-warm focus:border-brand-warm' : 'border-brand-line focus:border-brand-teal'
+                        }`}
+                      />
+                      {invalid && (
+                        <p id="demo-whatsapp-error" role="alert" className="text-[12.5px] text-brand-warm">
+                          {copy.demoModal.whatsappError}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
                 <Button
-                  onClick={handleDemoSubmit}
-                  disabled={!demoForm.name.trim() || !demoForm.institute.trim() || !demoForm.whatsapp.trim()}
+                  type="submit"
+                  disabled={demoRequiredMissing || demoStatus === 'saving'}
                   className="w-full py-[15px] h-auto rounded-md bg-brand-teal hover:bg-brand-teal-dark disabled:opacity-50 text-white font-semibold text-[15.5px] transition-colors duration-150 active:scale-[0.98]"
                 >
                   <MessageSquareText className="mr-2 h-5 w-5" aria-hidden="true" />
-                  {copy.demoModal.submit}
+                  {demoStatus === 'saving' ? copy.demoModal.submitting : copy.demoModal.submit}
                 </Button>
                 <p className="text-[12px] text-brand-text-mute text-center leading-[1.6]">{copy.demoModal.disclaimer}</p>
-              </div>
+              </form>
             )}
           </div>
         </div>
